@@ -46,4 +46,9 @@ class Battery(Entity):
         if not battery:
             raise Exception("No battery sensor for this host")
 
-        return {'level': battery.percent, 'charging': battery.power_plugged, 'power_now': 42.0 }
+        # On Linux, power_now is in microwatts
+        power_now = float(self.RunCommand("cat /sys/class/power_supply/BAT0/power_now").stdout) / 1000000
+        if battery.power_plugged:
+            power_now = -power_now  # Negative when charging
+
+        return {'level': battery.percent, 'charging': battery.power_plugged, 'power_now': power_now }
