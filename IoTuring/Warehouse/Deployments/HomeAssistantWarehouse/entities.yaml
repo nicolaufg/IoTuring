@@ -11,6 +11,10 @@ Battery - charging:
   device_class: battery_charging
   payload_on: "True"
   payload_off: "False"
+Battery - power:
+  name: Battery Power
+  unit_of_measurement: "W"
+  device_class: power
 OperatingSystem:
   name: Operating System
   icon: mdi:apple-keyboard-command

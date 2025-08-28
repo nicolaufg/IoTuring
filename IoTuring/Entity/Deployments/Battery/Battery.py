@@ -6,6 +6,7 @@ from IoTuring.Entity.ValueFormat import ValueFormatter, ValueFormatterOptions
 
 KEY_PERCENTAGE = 'percentage'
 KEY_CHARGING_STATUS = 'charging'
+KEY_POWER = 'power'
 
 class Battery(Entity):
     NAME = "Battery"
@@ -23,6 +24,9 @@ class Battery(Entity):
         if isinstance(batteryInfo['charging'], bool):
             self.supports_charge = True
             self.RegisterEntitySensor(EntitySensor(self, KEY_CHARGING_STATUS))
+        
+        self.RegisterEntitySensor(EntitySensor(
+            self, KEY_POWER, valueFormatterOptions=ValueFormatterOptions(ValueFormatterOptions.TYPE_POWER)))
 
     def Update(self):
         batteryInfo = self.GetBatteryInformation()
@@ -33,10 +37,13 @@ class Battery(Entity):
         if self.supports_charge:
             self.SetEntitySensorValue(
                 KEY_CHARGING_STATUS, str(batteryInfo['charging']))
+        
+        self.SetEntitySensorValue(
+            KEY_POWER, float(batteryInfo['power_now']))
 
     def GetBatteryInformation(self) -> dict:
         battery = psutil.sensors_battery()
         if not battery:
             raise Exception("No battery sensor for this host")
 
-        return {'level': battery.percent, 'charging': battery.power_plugged}
+        return {'level': battery.percent, 'charging': battery.power_plugged, 'power_now': 42.0 }

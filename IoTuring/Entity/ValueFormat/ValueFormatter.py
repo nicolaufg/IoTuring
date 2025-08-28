@@ -21,6 +21,7 @@ TIME_SIZES_DIVIDERS = [1, 60, 60, 24]
 CELSIUS_UNIT = '°C'
 ROTATION = ['rpm']
 RADIOPOWER =['dBm']
+POWER = ['W', 'kW']
 
 SPACE_BEFORE_UNIT = ' '
 
@@ -67,6 +68,8 @@ class ValueFormatter():
             return ValueFormatter.BitPerSecondFormatter(value, options, includeUnit)
         elif valueType == ValueFormatterOptions.TYPE_BYTE_PER_SECOND:
             return ValueFormatter.BytePerSecondFormatter(value, options, includeUnit)
+        elif valueType == ValueFormatterOptions.TYPE_POWER:
+            return ValueFormatter.PowerFormatter(value, options, includeUnit)
         else:
             return str(value)
 
@@ -228,3 +231,21 @@ class ValueFormatter():
             return round(value, options.get_decimals())
         return value
     
+    @staticmethod
+    def PowerFormatter(value, options: ValueFormatterOptions, includeUnit: bool):
+        # Get value in watts, and adjustable
+        asked_size = options.get_adjust_size()
+
+        if asked_size and asked_size in POWER:
+            index = POWER.index(asked_size)
+            value = value/pow(1000,index)
+        else:
+            index = 0
+
+        value = ValueFormatter.roundValue(value, options)
+
+        if includeUnit:
+            return str(value) + SPACE_BEFORE_UNIT + POWER[index]
+        else:
+            return str(value)
+        

@@ -10,6 +10,7 @@ class ValueFormatterOptions():
     TYPE_RADIOPOWER = 8
     TYPE_BYTE_PER_SECOND = 9
     TYPE_BIT_PER_SECOND = 10
+    TYPE_POWER = 11
 
     DO_NOT_TOUCH_DECIMALS = -1
       
