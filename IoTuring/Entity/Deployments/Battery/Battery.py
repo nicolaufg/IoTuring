@@ -3,6 +3,7 @@ import psutil
 from IoTuring.Entity.Entity import Entity
 from IoTuring.Entity.EntityData import EntitySensor
 from IoTuring.Entity.ValueFormat import ValueFormatter, ValueFormatterOptions
+from IoTuring.MyApp.SystemConsts import OperatingSystemDetection as OsD
 
 KEY_PERCENTAGE = 'percentage'
 KEY_CHARGING_STATUS = 'charging'
@@ -46,9 +47,12 @@ class Battery(Entity):
         if not battery:
             raise Exception("No battery sensor for this host")
 
-        # On Linux, power_now is in microwatts
-        power_now = float(self.RunCommand("cat /sys/class/power_supply/BAT0/power_now").stdout) / 1000000
-        if battery.power_plugged:
-            power_now = -power_now  # Negative when charging
+        if OsD.IsLinux():
+            # On Linux, power_now is in microwatts
+            power_now = float(self.RunCommand("cat /sys/class/power_supply/BAT0/power_now").stdout) / 1000000
+            if battery.power_plugged:
+                power_now = -power_now  # Negative when charging
+        else:
+            power_now = 0.0
 
         return {'level': battery.percent, 'charging': battery.power_plugged, 'power_now': power_now }
